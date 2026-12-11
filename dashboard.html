@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShoppingApp // Online Shopping Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <!-- ================= TOP HEADER / NAVBAR ================= -->
+  <header class="main-header">
+    <!-- Top Utility Bar -->
+    <div class="top-utility-bar">
+      <div class="utility-left">
+        <!-- Logo -->
+        <a href="dashboard.html" class="brand-logo" title="ShoppingApp Home">
+          <div class="logo-icon-bag">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="10" width="28" height="26" rx="6" fill="#f97316"/>
+              <path d="M14 12V8C14 5.79 15.79 4 18 4H22C24.21 4 26 5.79 26 8V12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M14 18C15.5 22 24.5 22 26 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="20" cy="27" r="2.5" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="logo-text-group">
+            <span class="logo-name">ShoppingApp</span>
+            <span class="logo-tagline">Explore <strong class="plus-text">Plus</strong> <span class="plus-star">✦</span></span>
+          </div>
+        </a>
+
+        <!-- Quick Pills: 9 Minutes, Travel, Grocery -->
+        <div class="quick-pills-group">
+          <div class="quick-pill pill-minutes" title="Get deliveries in 9 minutes">
+            <span class="badge-num-9">9</span>
+            <span class="pill-label">Minutes</span>
+          </div>
+
+          <div class="quick-pill pill-travel" title="Flight & Hotel Bookings">
+            <span class="pill-icon">✈</span>
+            <span class="pill-label">Travel</span>
+          </div>
+
+          <div class="quick-pill pill-grocery" title="Fresh Supermart & Grocery">
+            <span class="badge-grocery-tag">Grocer</span>
+            <span class="pill-label">Grocery</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right utility items: Address & SuperCoins -->
+      <div class="utility-right">
+        <div class="location-picker" title="Delivery Address">
+          <svg class="loc-pin-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span class="loc-text" id="deliveryAddressText">Above Flash tag, SVN GENTS, KEB Colon...</span>
+          <svg class="loc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+
+        <div class="coins-badge" title="SuperCoins Balance">
+          <span class="coin-icon">★</span>
+          <span class="coin-amount">5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation / Search Bar Row -->
+    <div class="nav-search-row">
+      <!-- Search Input Pill -->
+      <div class="search-bar-wrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search for Products, Brands and More" autocomplete="off">
+        <button class="search-clear-btn hidden" id="searchClearBtn">&times;</button>
+      </div>
+
+      <!-- User Account & Nav Actions -->
+      <div class="nav-actions-group">
+        <!-- User Account Dropdown -->
+        <div class="user-account-dropdown" id="userMenuWrapper">
+          <button class="account-btn" id="accountMenuBtn">
+            <div class="avatar-dot" id="headerAvatar">C</div>
+            <span class="account-name" id="headerUsername">ShoppingApp</span>
+            <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <!-- Dropdown Card -->
+          <div class="account-menu-card hidden" id="accountMenuDropdown">
+            <div class="menu-user-header">
+              <div class="menu-avatar" id="menuAvatar">U</div>
+              <div class="menu-user-details">
+                <span class="menu-username" id="menuUsername">Customer</span>
+                <span class="menu-role-tag" id="menuRoleBadge">CUSTOMER</span>
+              </div>
+            </div>
+            <hr class="menu-divider">
+            <ul class="menu-links">
+              <li>
+                <a href="#orders" class="menu-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                  <span>Orders</span>
+                </a>
+              </li>
+              <li>
+                <a href="#wishlist" class="menu-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span>Wishlist</span>
+                </a>
+              </li>
+              <li>
+                <a href="#rewards" class="menu-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                  <span>SuperCoins Zone</span>
+                </a>
+              </li>
+              <li class="menu-danger">
+                <button class="menu-item logout-btn" id="logoutBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span>Sign Out</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- More Dropdown -->
+        <div class="more-dropdown">
+          <button class="more-btn">
+            <span>More</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Cart Action Button with Badge 17 -->
+        <button class="cart-btn" id="cartOpenBtn" title="View Shopping Cart">
+          <div class="cart-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span class="cart-counter" id="cartBadgeCount">17</span>
+          </div>
+          <span class="cart-label">Cart</span>
+        </button>
+
+        <!-- Switch back to login page if testing -->
+        <a href="index.html" class="auth-switch-link" title="Return to Portal Login">
+          Auth Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CATEGORIES HORIZONTAL STRIP ================= -->
+  <nav class="categories-bar">
+    <div class="categories-container" id="categoriesContainer">
+      <!-- For You (Active Tab) -->
+      <button class="category-item active" data-category="all">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#2563eb" stroke-width="2.2">
+            <path d="M7 10h18l-1.5 16H8.5L7 10z"/>
+            <path d="M12 10V7a4 4 0 0 1 8 0v3"/>
+          </svg>
+        </div>
+        <span class="cat-title">For You</span>
+      </button>
+
+      <!-- Fashion -->
+      <button class="category-item" data-category="fashion">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M10 5L6 9l4 4 3-2v14h10V11l3 2 4-4-4-4-5 3h-2l-5-3z"/>
+          </svg>
+        </div>
+        <span class="cat-title">Fashion</span>
+      </button>
+
+      <!-- Mobiles -->
+      <button class="category-item" data-category="mobiles">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <rect x="9" y="4" width="14" height="24" rx="3"/>
+            <circle cx="16" cy="24" r="1.5" fill="currentColor"/>
+            <line x1="13" y1="7" x2="19" y2="7"/>
+          </svg>
+        </div>
+        <span class="cat-title">Mobiles</span>
+      </button>
+
+      <!-- Electronics -->
+      <button class="category-item" data-category="electronics">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <rect x="6" y="6" width="20" height="14" rx="2"/>
+            <path d="M3 24h26l-2-4H5l-2 4z"/>
+          </svg>
+        </div>
+        <span class="cat-title">Electronics</span>
+      </button>
+
+      <!-- Beauty -->
+      <button class="category-item" data-category="beauty">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M11 12h10v14a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V12z"/>
+            <rect x="13" y="6" width="6" height="6" rx="1"/>
+          </svg>
+        </div>
+        <span class="cat-title">Beauty</span>
+      </button>
+
+      <!-- Home -->
+      <button class="category-item" data-category="home">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M5 14L16 5l11 9v13H5V14z"/>
+            <rect x="12" y="17" width="8" height="10"/>
+          </svg>
+        </div>
+        <span class="cat-title">Home</span>
+      </button>
+
+      <!-- Appliances -->
+      <button class="category-item" data-category="appliances">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <rect x="8" y="4" width="16" height="24" rx="2"/>
+            <circle cx="16" cy="18" r="4.5"/>
+            <circle cx="16" cy="9" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="cat-title">Appliances</span>
+      </button>
+
+      <!-- Toys, Baby... -->
+      <button class="category-item" data-category="toys">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <circle cx="16" cy="17" r="8"/>
+            <circle cx="10" cy="10" r="3.5"/>
+            <circle cx="22" cy="10" r="3.5"/>
+            <circle cx="13" cy="15" r="1" fill="currentColor"/>
+            <circle cx="19" cy="15" r="1" fill="currentColor"/>
+            <path d="M14 19q2 2 4 0"/>
+          </svg>
+        </div>
+        <span class="cat-title">Toys, Baby...</span>
+      </button>
+
+      <!-- Grocery -->
+      <button class="category-item" data-category="grocery">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M6 13h20l-2 13H8L6 13z"/>
+            <path d="M11 13a5 5 0 0 1 10 0"/>
+          </svg>
+        </div>
+        <span class="cat-title">Grocery</span>
+      </button>
+
+      <!-- Auto Acc... -->
+      <button class="category-item" data-category="auto">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M6 16c0-6 4-10 10-10s10 4 10 10v6H6v-6z"/>
+            <path d="M10 16h12v4H10z"/>
+          </svg>
+        </div>
+        <span class="cat-title">Auto Acc...</span>
+      </button>
+
+      <!-- Sports & ... -->
+      <button class="category-item" data-category="sports">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <circle cx="16" cy="16" r="10"/>
+            <path d="M16 6a10 10 0 0 1 0 20"/>
+            <path d="M6 16a10 10 0 0 1 20 0"/>
+          </svg>
+        </div>
+        <span class="cat-title">Sports & ...</span>
+      </button>
+
+      <!-- Furniture -->
+      <button class="category-item" data-category="furniture">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <rect x="7" y="12" width="18" height="8" rx="2"/>
+            <path d="M5 14v10M27 14v10M9 20v4M23 20v4"/>
+          </svg>
+        </div>
+        <span class="cat-title">Furniture</span>
+      </button>
+
+      <!-- Books -->
+      <button class="category-item" data-category="books">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <path d="M6 7a4 4 0 0 1 4-4h16v22H10a4 4 0 0 0-4 4V7z"/>
+            <path d="M6 7v22"/>
+          </svg>
+        </div>
+        <span class="cat-title">Books</span>
+      </button>
+
+      <!-- 2 Wheelers -->
+      <button class="category-item" data-category="vehicles">
+        <div class="cat-icon-box">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#374151" stroke-width="2">
+            <circle cx="9" cy="22" r="4"/>
+            <circle cx="23" cy="22" r="4"/>
+            <path d="M9 22h8l3-12h-4M20 10h4"/>
+          </svg>
+        </div>
+        <span class="cat-title">2 Wheelers...</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <main class="page-body">
+
+    <!-- ================= HERO BANNERS CAROUSEL ================= -->
+    <section class="hero-carousel-section">
+      <div class="carousel-track" id="carouselTrack">
+
+        <!-- Banner 1: Big Billion Days Deals in Minutes (Purple Theme) -->
+        <article class="carousel-card card-bbd-purple">
+          <div class="bbd-badge-tag">
+            <span class="bbd-star">✦</span>
+            <span>BIG BILLION DAYS</span>
+          </div>
+
+          <div class="card-content-grid">
+            <div class="card-left-info">
+              <span class="banner-subtext">Get it in <strong class="highlight-yellow">MINUTES</strong></span>
+              <h2 class="banner-headline">CRAZY<br>DEALS</h2>
+            </div>
+
+            <!-- Product visual highlights -->
+            <div class="banner-product-deal">
+              <div class="product-mini-preview">
+                <div class="mini-prod-img boat-headphones">
+                  <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                  </svg>
+                </div>
+                <div class="deal-pill">
+                  <span class="deal-name">boAt Rockerz 110</span>
+                  <span class="deal-price">Just <strong>₹699</strong></span>
+                </div>
+              </div>
+
+              <div class="product-mini-preview">
+                <div class="mini-prod-img coke-pack">
+                  <span class="coke-bottle">🥫</span>
+                </div>
+                <div class="deal-pill">
+                  <span class="deal-name">Diet Coke 6 x 200 ml</span>
+                  <span class="deal-price">Just <strong>₹299</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bank Sponsor Footer Strip -->
+          <div class="banner-sponsor-bar">
+            <span class="bank-tag icici-tag">ICICI Bank</span>
+            <span class="sponsor-offer">Instant 10% Discount* on Orders</span>
+          </div>
+        </article>
+
+        <!-- Banner 2: HMD Vibe2 5G (Gold/Champagne Theme) -->
+        <article class="carousel-card card-hmd-gold">
+          <div class="card-top-branding">
+            <span class="brand-co">HMD</span>
+            <span class="exclusive-badge">Flipkart Unique</span>
+          </div>
+
+          <div class="card-mobile-flex">
+            <div class="mobile-specs">
+              <h3 class="phone-model">HMD Vibe2 5G</h3>
+              <p class="phone-starting">From <strong>₹10,999*</strong></p>
+              <div class="phone-features-chips">
+                <span class="spec-pill">50 MP camera</span>
+                <span class="spec-pill">6000 mAh battery</span>
+              </div>
+            </div>
+
+            <div class="phone-mock-display">
+              <div class="smart-phone-render phone-lavender">
+                <div class="screen-lens"></div>
+              </div>
+              <div class="smart-phone-render phone-wine">
+                <div class="screen-lens"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner-sponsor-bar gold-sponsor">
+            <span class="bank-tag icici-tag">ICICI Bank</span>
+            <span class="sponsor-offer">Extra ₹1,500 Off with Credit Card</span>
+          </div>
+        </article>
+
+        <!-- Banner 3: OPPO K14x 5G (Warm Coral/Peach Theme) -->
+        <article class="carousel-card card-oppo-coral">
+          <div class="card-top-branding">
+            <span class="brand-oppo">oppo</span>
+            <span class="exclusive-badge">Special Edition</span>
+          </div>
+
+          <div class="card-mobile-flex">
+            <div class="mobile-specs">
+              <h3 class="phone-model">OPPO K14x <sup>5G</sup></h3>
+              <p class="phone-starting">From <strong>₹16,999*</strong> <del class="old-price">₹19,999</del></p>
+              <span class="tag-banner-badge">Biggest deal of the year</span>
+            </div>
+
+            <div class="phone-mock-display">
+              <div class="smart-phone-render phone-cyan">
+                <div class="screen-lens"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner-sponsor-bar coral-sponsor">
+            <span class="bank-tag axis-tag">AXIS BANK</span>
+            <span class="sponsor-offer">No Cost EMI from ₹1,416/mo</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Carousel Pagination Indicator Dots -->
+      <div class="carousel-dots-nav" id="carouselDots">
+        <span class="dot active" data-index="0"></span>
+        <span class="dot" data-index="1"></span>
+        <span class="dot" data-index="2"></span>
+      </div>
+    </section>
+
+    <!-- ================= "DEALS ARE ENDING SOON!" SECTION ================= -->
+    <section class="deals-ending-section">
+      <div class="section-dark-header">
+        <div class="deals-title-group">
+          <h2 class="section-title">Deals are ending soon!</h2>
+          <div class="countdown-timer">
+            <span class="timer-icon">⏱</span>
+            <span id="countdownDisplay">Ends in 04h : 28m : 15s</span>
+          </div>
+        </div>
+        <a href="#view-all-deals" class="view-all-link">View All Deals ❯</a>
+      </div>
+
+      <!-- Deals Grid (Matches image product cards) -->
+      <div class="deals-grid-container" id="dealsGrid">
+
+        <!-- Product 1: POCO Smartphone with +27% badge -->
+        <div class="product-deal-card">
+          <span class="discount-badge badge-blue">+27%</span>
+          <div class="prod-img-box">
+            <!-- Stylized modern phone illustration -->
+            <div class="phone-card-graphic poco-mint">
+              <div class="camera-island-black">
+                <div class="cam-lens"></div>
+                <div class="cam-lens"></div>
+                <span class="poco-logo-text">POCO</span>
+              </div>
+            </div>
+          </div>
+          <div class="prod-info-box">
+            <h4 class="prod-title">POCO M6 Pro 5G (Mint)</h4>
+            <div class="pricing-row">
+              <span class="current-price">₹9,999</span>
+              <del class="mrp-price">₹13,999</del>
+            </div>
+            <p class="stock-alert">Only 3 left in stock</p>
+            <button class="add-to-cart-btn" data-id="poco-m6" data-name="POCO M6 Pro 5G" data-price="9999" data-img="📱">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 2: Axis Bank Card offer (₹0 Joining Fee) -->
+        <div class="product-deal-card card-banking-special">
+          <span class="discount-badge badge-special">₹0 Joining fee</span>
+          <div class="prod-img-box">
+            <div class="credit-card-graphic">
+              <div class="card-chip"></div>
+              <div class="card-ribbon-wave"></div>
+              <div class="card-mastercard-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+              </div>
+              <span class="card-sponsor-text">AXIS BANK</span>
+            </div>
+          </div>
+          <div class="prod-info-box">
+            <h4 class="prod-title">ShoppingApp Axis Bank Card</h4>
+            <div class="pricing-row">
+              <span class="current-price">Lifetime Free*</span>
+            </div>
+            <p class="stock-alert highlight-green">Flat 5% Unlimited Cashback</p>
+            <button class="add-to-cart-btn btn-apply" data-id="axis-card" data-name="Axis Bank Lifetime Free Card" data-price="0" data-img="💳">
+              Apply Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 3: Wildcraft Rucksack with +78% badge -->
+        <div class="product-deal-card">
+          <span class="discount-badge badge-blue">+78%</span>
+          <div class="prod-img-box">
+            <div class="backpack-graphic">
+              <div class="backpack-straps"></div>
+              <span class="backpack-brand">WILDCRAFT</span>
+            </div>
+          </div>
+          <div class="prod-info-box">
+            <h4 class="prod-title">Wildcraft 45L Trailhead Rucksack</h4>
+            <div class="pricing-row">
+              <span class="current-price">₹1,499</span>
+              <del class="mrp-price">₹6,999</del>
+            </div>
+            <p class="stock-alert">Water Resistant • 5 Yr Warranty</p>
+            <button class="add-to-cart-btn" data-id="wildcraft-bag" data-name="Wildcraft 45L Trailhead Backpack" data-price="1499" data-img="🎒">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 4: Nivea Men Face Wash with 3D Clean -->
+        <div class="product-deal-card">
+          <span class="badge-feature-3d">3D CLEAN ACTIONS</span>
+          <div class="prod-img-box">
+            <div class="facewash-tube-graphic">
+              <div class="tube-cap"></div>
+              <span class="tube-brand">NIVEA MEN</span>
+              <span class="tube-variant">ALL-IN-1</span>
+            </div>
+          </div>
+          <div class="prod-info-box">
+            <h4 class="prod-title">Nivea Men All-In-1 Face Wash 150g</h4>
+            <div class="pricing-row">
+              <span class="current-price">₹189</span>
+              <del class="mrp-price">₹299</del>
+            </div>
+            <p class="stock-alert">10x Oil Control • Charcoal Clean</p>
+            <button class="add-to-cart-btn" data-id="nivea-wash" data-name="Nivea Men All-in-1 Face Wash" data-price="189" data-img="🧴">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 5: Shockproof Phone Case with +82% badge -->
+        <div class="product-deal-card">
+          <span class="discount-badge badge-blue">+82%</span>
+          <div class="prod-img-box">
+            <div class="phone-case-graphic">
+              <div class="case-ring-mag"></div>
+              <div class="case-cam-bumper"></div>
+            </div>
+          </div>
+          <div class="prod-info-box">
+            <h4 class="prod-title">Magnetic Clear Bumper Shockproof Case</h4>
+            <div class="pricing-row">
+              <span class="current-price">₹249</span>
+              <del class="mrp-price">₹1,499</del>
+            </div>
+            <p class="stock-alert">Military Grade Drop Protection</p>
+            <button class="add-to-cart-btn" data-id="magsafe-case" data-name="Shockproof Clear Case" data-price="249" data-img="🛡️">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= TRENDING IN TECH & ELECTRONICS ================= -->
+    <section class="products-row-section">
+      <div class="row-section-header">
+        <h3 class="row-section-title">Best of Electronics & Smart Gadgets</h3>
+        <span class="row-subtitle">Curated for your shopping bag</span>
+      </div>
+
+      <div class="products-horizontal-scroll">
+        <!-- Tech item 1 -->
+        <div class="product-mini-card">
+          <div class="p-img">🎧</div>
+          <h5 class="p-name">Sony WH-1000XM5 ANC</h5>
+          <span class="p-price">₹26,990</span>
+          <button class="add-to-cart-btn mini" data-id="sony-xm5" data-name="Sony WH-1000XM5 ANC" data-price="26990" data-img="🎧">Add</button>
+        </div>
+
+        <!-- Tech item 2 -->
+        <div class="product-mini-card">
+          <div class="p-img">⌚</div>
+          <h5 class="p-name">Apple Watch Series 10</h5>
+          <span class="p-price">₹46,900</span>
+          <button class="add-to-cart-btn mini" data-id="apple-watch" data-name="Apple Watch Series 10" data-price="46900" data-img="⌚">Add</button>
+        </div>
+
+        <!-- Tech item 3 -->
+        <div class="product-mini-card">
+          <div class="p-img">💻</div>
+          <h5 class="p-name">MacBook Air M3 15"</h5>
+          <span class="p-price">₹1,19,900</span>
+          <button class="add-to-cart-btn mini" data-id="macbook-m3" data-name="MacBook Air M3 15-inch" data-price="119900" data-img="💻">Add</button>
+        </div>
+
+        <!-- Tech item 4 -->
+        <div class="product-mini-card">
+          <div class="p-img">🎮</div>
+          <h5 class="p-name">PlayStation 5 Slim 1TB</h5>
+          <span class="p-price">₹49,990</span>
+          <button class="add-to-cart-btn mini" data-id="ps5-slim" data-name="PlayStation 5 Slim" data-price="49990" data-img="🎮">Add</button>
+        </div>
+
+        <!-- Tech item 5 -->
+        <div class="product-mini-card">
+          <div class="p-img">📷</div>
+          <h5 class="p-name">GoPro HERO 13 Black</h5>
+          <span class="p-price">₹39,990</span>
+          <button class="add-to-cart-btn mini" data-id="gopro-13" data-name="GoPro HERO 13 Black" data-price="39990" data-img="📷">Add</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= SHOPPING CART DRAWER / MODAL ================= -->
+  <div class="cart-drawer-backdrop hidden" id="cartBackdrop">
+    <div class="cart-drawer-panel">
+      <div class="cart-drawer-header">
+        <div class="drawer-title-group">
+          <h3>My Shopping Cart</h3>
+          <span class="drawer-count-badge" id="drawerItemCount">17 Items</span>
+        </div>
+        <button class="drawer-close-btn" id="cartCloseBtn">&times;</button>
+      </div>
+
+      <div class="cart-items-list" id="cartItemsList">
+        <!-- Rendered dynamically by dashboard.js -->
+      </div>
+
+      <div class="cart-drawer-footer">
+        <div class="cart-total-row">
+          <span>Total Amount</span>
+          <strong class="cart-total-amount" id="cartTotalSum">₹29,125</strong>
+        </div>
+        <p class="free-shipping-tag">✓ Eligible for <strong>Free Express Delivery</strong></p>
+        <button class="btn-checkout" id="checkoutBtn">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-shelf" id="toastShelf"></div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
