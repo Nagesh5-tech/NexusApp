@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Logs & local environment
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# Local cookies, scratch & debug files
+cookies.txt
+drive_response.html
+scratch/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

@@ -3,6 +3,24 @@ import EcoLogo from './EcoLogo'
 import '../styles/nexus_auth.css'
 
 const BACKEND_URL = ''
+const IS_STATIC_GITHUB_PAGES = typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')
+
+function getDemoUsers() {
+  try {
+    const raw = localStorage.getItem('nexus_gh_demo_users')
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
+function saveDemoUsers(users) {
+  try {
+    localStorage.setItem('nexus_gh_demo_users', JSON.stringify(users))
+  } catch {
+    // ignore storage errors
+  }
+}
 
 // Web Audio API Cyber Synthesizer
 class CyberAudio {
@@ -113,6 +131,10 @@ export default function AuthPortal({ currentUser, onLoginSuccess, onLogout, onGo
 
   // Real-time backend liveness check
   useEffect(() => {
+    if (IS_STATIC_GITHUB_PAGES) {
+      setBackendOnline(true)
+      return
+    }
     const checkBackend = async () => {
       try {
         await fetch(`${BACKEND_URL}/api/auth/login`, {
@@ -378,19 +400,47 @@ export default function AuthPortal({ currentUser, onLoginSuccess, onLogout, onGo
       audio.click()
 
       try {
-        const resp = await fetch(`${BACKEND_URL}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            username: identifier,
-            password: password
+        let respOk = false
+        let data = {}
+
+        if (IS_STATIC_GITHUB_PAGES) {
+          const demoUsers = getDemoUsers()
+          const matched = demoUsers.find(
+            u =>
+              (u.username.toLowerCase() === identifier.toLowerCase() ||
+                u.email.toLowerCase() === identifier.toLowerCase()) &&
+              u.password === password
+          )
+          if (matched) {
+            respOk = true
+            data = {
+              username: matched.username,
+              email: matched.email,
+              role: matched.role || 'CUSTOMER',
+              message: `Welcome back, ${matched.username}!`
+            }
+          } else {
+            data = {
+              error: demoUsers.length === 0
+                ? 'No account registered yet on this browser. Please register first.'
+                : 'Invalid username or password'
+            }
+          }
+        } else {
+          const resp = await fetch(`${BACKEND_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              username: identifier,
+              password: password
+            })
           })
-        })
+          respOk = resp.ok
+          data = await resp.json().catch(() => ({}))
+        }
 
-        const data = await resp.json().catch(() => ({}))
-
-        if (resp.ok) {
+        if (respOk) {
           audio.success()
           showToast(data.message || `Welcome back, ${data.username}!`, 'success')
           try {
@@ -453,21 +503,37 @@ export default function AuthPortal({ currentUser, onLoginSuccess, onLogout, onGo
       audio.click()
 
       try {
-        const resp = await fetch(`${BACKEND_URL}/api/users/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            username: userVal,
-            email: emailVal,
-            password: passVal,
-            role: role
+        let respOk = false
+        let data = {}
+
+        if (IS_STATIC_GITHUB_PAGES) {
+          const demoUsers = getDemoUsers()
+          if (demoUsers.some(u => u.username.toLowerCase() === userVal.toLowerCase())) {
+            data = { error: 'Username already registered' }
+          } else if (demoUsers.some(u => u.email.toLowerCase() === emailVal.toLowerCase())) {
+            data = { error: 'Email already registered' }
+          } else {
+            saveDemoUsers([...demoUsers, { username: userVal, email: emailVal, password: passVal, role }])
+            respOk = true
+            data = { message: 'Account created! Please sign in to open your home page.' }
+          }
+        } else {
+          const resp = await fetch(`${BACKEND_URL}/api/users/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              username: userVal,
+              email: emailVal,
+              password: passVal,
+              role: role
+            })
           })
-        })
+          respOk = resp.ok
+          data = await resp.json().catch(() => ({}))
+        }
 
-        const data = await resp.json().catch(() => ({}))
-
-        if (resp.ok) {
+        if (respOk) {
           audio.success()
           try {
             localStorage.setItem('nexus_has_registered', 'true')

@@ -7,6 +7,7 @@ import Mobile3DViewer from './Mobile3DViewer'
 import LocationModal, { getActiveLocationForUser, formatLocationHeader } from './LocationModal'
 
 const BACKEND_URL = ''
+const IS_STATIC_GITHUB_PAGES = typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')
 
 export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSwitchToAdmin }) {
   // Current authenticated user
@@ -104,23 +105,25 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
       let mainProducts = []
       let groceryProducts = []
 
-      // 1. Fetch store products from backend
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/products`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          credentials: 'include'
-        })
+      // 1. Fetch store products from backend (skip on static GitHub Pages)
+      if (!IS_STATIC_GITHUB_PAGES) {
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/products`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            credentials: 'include'
+          })
 
-        if (res.status === 401) {
-          setProductsError('unauthorized')
-        } else if (res.ok) {
-          const data = await res.json()
-          const rawProducts = data.products || []
-          mainProducts = rawProducts.map(enhanceProduct)
+          if (res.status === 401) {
+            setProductsError('unauthorized')
+          } else if (res.ok) {
+            const data = await res.json()
+            const rawProducts = data.products || []
+            mainProducts = rawProducts.map(enhanceProduct)
+          }
+        } catch (err) {
+          console.warn('Backend product fetch error:', err)
         }
-      } catch (err) {
-        console.warn('Backend product fetch error:', err)
       }
 
       // If backend session is unauthorized or empty, provide smooth curated showcase fallback
@@ -147,29 +150,52 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
         })
       }
 
-      // 2. Fetch fresh groceries from backend /api/groceries
-      try {
-        const grocRes = await fetch(`${BACKEND_URL}/api/groceries`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' }
-        })
-        if (grocRes.ok) {
-          const grocData = await grocRes.json()
-          const rawGroceries = grocData.groceries || (Array.isArray(grocData) ? grocData : [])
-          groceryProducts = rawGroceries.map(g => enhanceProduct({
-            ...g,
-            product_id: g.productId,
-            name: g.itemName,
-            category: 'Grocery',
-            sub_category: g.categoryType && g.categoryType.includes('Fruit') ? 'Fruits' : 'Vegetables',
-            is_grocery: true,
-            unit: g.unit,
-            image_url: g.imageUrl,
-            description: `${g.nutritionalFacts || ''} • Origin: ${g.origin || 'Organic Farm Direct'}`
-          }))
+      // 2. Fetch fresh groceries from backend /api/groceries (fallback to curated groceries if unavailable)
+      if (!IS_STATIC_GITHUB_PAGES) {
+        try {
+          const grocRes = await fetch(`${BACKEND_URL}/api/groceries`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          })
+          if (grocRes.ok) {
+            const grocData = await grocRes.json()
+            const rawGroceries = grocData.groceries || (Array.isArray(grocData) ? grocData : [])
+            groceryProducts = rawGroceries.map(g => enhanceProduct({
+              ...g,
+              product_id: g.productId,
+              name: g.itemName,
+              category: 'Grocery',
+              sub_category: g.categoryType && g.categoryType.includes('Fruit') ? 'Fruits' : 'Vegetables',
+              is_grocery: true,
+              unit: g.unit,
+              image_url: g.imageUrl,
+              description: `${g.nutritionalFacts || ''} • Origin: ${g.origin || 'Organic Farm Direct'}`
+            }))
+          }
+        } catch (grocErr) {
+          console.warn('Backend grocery fetch error:', grocErr)
         }
-      } catch (grocErr) {
-        console.warn('Backend grocery fetch error:', grocErr)
+      }
+
+      if (groceryProducts.length === 0 && TRENDING_CATALOG?.groceries) {
+        let grocId = 5000
+        groceryProducts = TRENDING_CATALOG.groceries.map(g => enhanceProduct({
+          product_id: grocId++,
+          name: g.title,
+          brand: g.brand,
+          category: 'Grocery',
+          sub_category: g.sub_category || 'Vegetables',
+          is_grocery: true,
+          unit: g.unit || '500g',
+          price: g.price || 49,
+          rating: g.rating,
+          reviews_count: g.reviews,
+          badge: g.badge,
+          image_url: g.image,
+          images: [g.image, ...(g.altImages || [])],
+          description: g.description,
+          stock: 40
+        }))
       }
 
       // Merge and deduplicate by product_id
@@ -197,6 +223,20 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
   // 2. BACKEND API: Fetch Cart Items (/api/cart/items)
   // ========================================================
   const fetchCart = useCallback(async () => {
+    if (IS_STATIC_GITHUB_PAGES) {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem(`nexus_gh_cart_${currentUsername || 'guest'}`) || '[]')
+        setCartItems(savedCart)
+        setCartTotal(savedCart.reduce((sum, it) => sum + Number(it.price || 0) * (it.quantity || 1), 0))
+        setCartCount(savedCart.reduce((sum, it) => sum + (it.quantity || 1), 0))
+      } catch {
+        setCartItems([])
+        setCartTotal(0)
+        setCartCount(0)
+      }
+      setLoadingCart(false)
+      return
+    }
     setLoadingCart(true)
     try {
       const res = await fetch(`${BACKEND_URL}/api/cart/items`, {
@@ -236,7 +276,7 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
     } finally {
       setLoadingCart(false)
     }
-  }, [])
+  }, [currentUsername])
 
   // Initial load
   useEffect(() => {
@@ -249,6 +289,24 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
   // ========================================================
   const handleAddToCart = async (product) => {
     setActionLoadingId(product.product_id)
+    if (IS_STATIC_GITHUB_PAGES) {
+      try {
+        const key = `nexus_gh_cart_${currentUsername || 'guest'}`
+        const existing = JSON.parse(localStorage.getItem(key) || '[]')
+        const idx = existing.findIndex(it => it.product_id === product.product_id)
+        if (idx >= 0) {
+          existing[idx].quantity = (existing[idx].quantity || 1) + 1
+        } else {
+          existing.push({ ...product, quantity: 1, price_per_unit: product.price })
+        }
+        localStorage.setItem(key, JSON.stringify(existing))
+        await fetchCart()
+        showToast(`Added "${product.name}" to cart!`, 'success')
+      } finally {
+        setActionLoadingId(null)
+      }
+      return
+    }
     try {
       const res = await fetch(`${BACKEND_URL}/api/cart/add`, {
         method: 'POST',
@@ -288,6 +346,23 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
     const newQty = currentQty + delta
     setActionLoadingId(productId)
 
+    if (IS_STATIC_GITHUB_PAGES) {
+      try {
+        const key = `nexus_gh_cart_${currentUsername || 'guest'}`
+        let existing = JSON.parse(localStorage.getItem(key) || '[]')
+        if (newQty <= 0) {
+          existing = existing.filter(it => it.product_id !== productId)
+        } else {
+          existing = existing.map(it => (it.product_id === productId ? { ...it, quantity: newQty } : it))
+        }
+        localStorage.setItem(key, JSON.stringify(existing))
+        await fetchCart()
+      } finally {
+        setActionLoadingId(null)
+      }
+      return
+    }
+
     try {
       if (newQty <= 0) {
         // Delete item
@@ -325,6 +400,18 @@ export default function CustomerDashboard({ user, onLogout, onSwitchToAuth, onSw
   // ========================================================
   const handleDeleteCartItem = async (productId) => {
     setActionLoadingId(productId)
+    if (IS_STATIC_GITHUB_PAGES) {
+      try {
+        const key = `nexus_gh_cart_${currentUsername || 'guest'}`
+        const existing = JSON.parse(localStorage.getItem(key) || '[]').filter(it => it.product_id !== productId)
+        localStorage.setItem(key, JSON.stringify(existing))
+        await fetchCart()
+        showToast('Item removed from cart.', 'info')
+      } finally {
+        setActionLoadingId(null)
+      }
+      return
+    }
     try {
       const res = await fetch(`${BACKEND_URL}/api/cart/delete`, {
         method: 'DELETE',
